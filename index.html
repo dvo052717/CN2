@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn Tập VLTL - PHCN (80 Câu Trắc Nghiệm)</title>
+    <style>
+        :root {
+            --primary: #2b6cb0;
+            --primary-hover: #2c5282;
+            --bg: #f7fafc;
+            --card-bg: #ffffff;
+            --text: #2d3748;
+            --correct: #38a169;
+            --correct-bg: #f0fff4;
+            --wrong: #e53e3e;
+            --wrong-bg: #fff5f5;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+            text-align: center;
+            border-bottom: 4px solid var(--primary);
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-around;
+            background: #edf2f7;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 0.95rem;
+        }
+
+        .stat-item span {
+            color: var(--primary);
+        }
+
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 1fr 280px;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .grid-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .question-card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .question-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: #ffffff;
+            border: 2px solid var(--border);
+            padding: 12px 16px;
+            border-radius: 8px;
+            text-align: left;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            background: #ebf8ff;
+        }
+
+        .option-btn.correct {
+            background-color: var(--correct-bg);
+            border-color: var(--correct);
+            color: #22543d;
+            font-weight: bold;
+        }
+
+        .option-btn.wrong {
+            background-color: var(--wrong-bg);
+            border-color: var(--wrong);
+            color: #742a2a;
+        }
+
+        .explanation-box {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            background: #edf2f7;
+            border-left: 4px solid var(--primary);
+            display: none;
+        }
+
+        .explanation-box.show {
+            display: block;
+        }
+
+        .explanation-box h4 {
+            margin-bottom: 5px;
+            color: var(--primary);
+        }
+
+        .nav-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+
+        .nav-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: var(--primary-hover);
+        }
+
+        .nav-btn:disabled {
+            background: #cbd5e0;
+            cursor: not-allowed;
+        }
+
+        .sidebar {
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .question-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .grid-num {
+            aspect-ratio: 1;
+            border: 1px solid var(--border);
+            background: #ffffff;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .grid-num.active {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px var(--primary);
+        }
+
+        .grid-num.correct {
+            background: var(--correct);
+            color: white;
+            border-color: var(--correct);
+        }
+
+        .grid-num.wrong {
+            background: var(--wrong);
+            color: white;
+            border-color: var(--wrong);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>ĐỀ ÔN TẬP PHƯƠNG THỨC VẬT LÝ TRỊ LIỆU - PHCN</h1>
+        <div class="stats-bar">
+            <div class="stat-item">Câu: <span id="current-q">1</span>/80</div>
+            <div class="stat-item">Đúng: <span id="correct-count" style="color: var(--correct)">0</span></div>
+            <div class="stat-item">Sai: <span id="wrong-count" style="color: var(--wrong)">0</span></div>
+            <div class="stat-item">Đã làm: <span id="answered-count">0</span>/80</div>
+        </div>
+    </header>
+
+    <div class="grid-layout">
+        <main class="question-card">
+            <div class="question-title" id="question-text">Đang tải câu hỏi...</div>
+            <div class="options" id="options-container"></div>
+
+            <div class="explanation-box" id="explanation-box">
+                <h4>Giải thích chi tiết:</h4>
+                <p id="explanation-text"></p>
+            </div>
+
+            <div class="nav-controls">
+                <button class="nav-btn" id="prev-btn" onclick="prevQuestion()">Câu Trước</button>
+                <button class="nav-btn" id="next-btn" onclick="nextQuestion()">Câu Tiếp</button>
+            </div>
+        </main>
+
+        <aside class="sidebar">
+            <h3>Danh sách câu hỏi</h3>
+            <div class="question-grid" id="question-grid"></div>
+        </aside>
+    </div>
+</div>
+
+<script>
+const quizData = [
+    {
+        q: "1. Một bệnh nhân sau bất động khớp vai có thể tự nâng tay nhưng chỉ đạt một phần tầm vận động. Kỹ thuật viên dùng tay hỗ trợ nhẹ ở cuối tầm để bệnh nhân hoàn thành động tác. Phương pháp này phù hợp nhất với:",
+        options: ["A. Vận động thụ động hoàn toàn", "B. Vận động chủ động có trợ giúp", "C. Co cơ đẳng trường", "D. Tập kháng trở tối đa"],
+        answer: 1,
+        exp: "Vận động chủ động có trợ giúp (Active-Assisted ROM) được chỉ định khi bệnh nhân tự co cơ thực hiện được một phần động tác và cần lực hỗ trợ bên ngoài để hoàn thành hết tầm vận động."
+    },
+    {
+        q: "2. Một bệnh nhân có sức cơ 4/5 và có thể thực hiện đầy đủ động tác chống lại trọng lực. Khi bắt đầu tập kháng trở, mục tiêu quan trọng nhất của kỹ thuật viên là:",
+        options: ["A. Tạo đau để tăng kích thích", "B. Lựa chọn mức kháng trở bệnh nhân kiểm soát được với kỹ thuật đúng", "C. Luôn dùng tải tối đa", "D. Làm bệnh nhân mệt hoàn toàn"],
+        answer: 1,
+        exp: "Nguyên tắc cốt lõi khi bắt đầu tập kháng trở (đặc biệt ở mức cơ 4/5) là ưu tiên kiểm soát vận động và đúng sinh cơ học để tránh chấn thương và quá tải khớp."
+    },
+    {
+        q: "3. Một bệnh nhân thực hiện động tác duỗi gối từ tư thế gập và cơ tứ đầu đùi ngắn lại trong quá trình tạo chuyển động. Kiểu co cơ chủ yếu là:",
+        options: ["A. Ly tâm", "B. Đẳng trường", "C. Hướng tâm", "D. Thụ động"],
+        answer: 2,
+        exp: "Co cơ hướng tâm (Concentric) xảy ra khi cơ tạo lực và ngắn lại trong quá trình tạo ra chuyển động (cơ tứ đầu ngắn lại khi duỗi gối)."
+    },
+    {
+        q: "4. Một bệnh nhân từ từ hạ người xuống ghế và cơ tứ đầu đùi vẫn tạo lực để kiểm soát tốc độ gập gối. Kiểu co cơ này có ý nghĩa đặc biệt vì:",
+        options: ["A. Cơ không tạo lực", "B. Cơ kiểm soát tải trong khi dài ra", "C. Cơ luôn ngắn lại", "D. Khớp không chịu tải"],
+        answer: 1,
+        exp: "Co cơ ly tâm (Eccentric) xảy ra khi cơ tạo lực kiểm soát chuyển động trong khi chiều dài cơ đang tăng lên (dài ra), đóng vai trò quan trọng trong việc hãm tốc và chịu tải."
+    },
+    {
+        q: "5. Một bệnh nhân giữ tư thế ngồi xổm ở góc gối cố định trong 15 giây mà không có chuyển động rõ ràng. Bài tập này chủ yếu rèn luyện:",
+        options: ["A. Co hướng tâm", "B. Co ly tâm", "C. Co đẳng trường", "D. Vận động thụ động"],
+        answer: 2,
+        exp: "Co cơ đẳng trường (Isometric) là dạng co cơ tạo ra lực căng nhưng chiều dài cơ không thay đổi và không tạo ra chuyển động tại khớp."
+    },
+    {
+        q: "6. Một bệnh nhân sau phẫu thuật gối có sức cơ giảm rõ nhưng không được phép chịu tải lớn. Bài tập co cơ đẳng trường có thể được lựa chọn vì:",
+        options: ["A. Luôn làm tăng ROM", "B. Cho phép tạo lực cơ với chuyển động khớp hạn chế", "C. Thay thế hoàn toàn tập chức năng", "D. Không cần theo dõi đau"],
+        answer: 1,
+        exp: "Bài tập đẳng trường giúp duy trì/tăng cường lực cơ mà không gây ra chuyển động khớp, rất an toàn cho các khớp mới phẫu thuật hoặc cần hạn chế chịu tải lớn."
+    },
+    {
+        q: "7. Một bệnh nhân đã thực hiện cùng mức kháng trở trong nhiều tuần và không còn cảm thấy bài tập khó. Theo nguyên tắc quá tải tiến triển, kỹ thuật viên nên:",
+        options: ["A. Giảm tải", "B. Ngừng tập", "C. Tăng dần tải hoặc độ khó phù hợp", "D. Chỉ kéo giãn"],
+        answer: 2,
+        exp: "Theo nguyên tắc quá tải tiến triển (Progressive Overload), khi cơ thể đã thích nghi với mức tải cũ, cần tăng dần trọng lượng, số lần lặp hoặc độ khó để tiếp tục cải thiện sức mạnh."
+    },
+    {
+        q: "8. Một bệnh nhân tập duỗi khuỷu với dây đàn hồi. Khi trở về tư thế ban đầu, kỹ thuật viên yêu cầu bệnh nhân kiểm soát chuyển động thật chậm. Giai đoạn này nhấn mạnh:",
+        options: ["A. Co hướng tâm", "B. Co ly tâm", "C. Co đẳng trường", "D. Vận động thụ động"],
+        answer: 1,
+        exp: "Khi trở về tư thế ban đầu dưới lực kéo của dây đàn hồi, cơ duỗi khuỷu phải co ly tâm (dài ra có kiểm soát) để chống lại lực kéo trả của dây."
+    },
+    {
+        q: "9. Một bệnh nhân có sức cơ 2/5 ở cơ dạng háng. Khi tập dạng háng chống trọng lực, bệnh nhân không thể hoàn thành động tác. Phương án phù hợp hơn là:",
+        options: ["A. Tăng kháng trở", "B. Tập trong tư thế giảm tác động của trọng lực", "C. Tập nhảy", "D. Tập chạy"],
+        answer: 1,
+        exp: "Sức cơ 2/5 (mức yếu) chỉ có thể thực hiện hết tầm vận động trong môi trường loại bỏ hoặc giảm tác động của trọng lực (ví dụ: tập trên mặt phẳng trơn nhẵn)."
+    },
+    {
+        q: "10. Một bệnh nhân có sức cơ 3/5 và đã thực hiện được vận động chủ động đầy đủ chống trọng lực. Bước tiến triển hợp lý tiếp theo là:",
+        options: ["A. Chỉ vận động thụ động", "B. Thêm kháng trở nhẹ nếu kiểm soát vận động tốt", "C. Ngừng tập", "D. Kéo giãn tối đa"],
+        answer: 1,
+        exp: "Sức cơ 3/5 đã thực hiện được hết tầm vận động chống lại trọng lực, do đó tiến triển hợp lý tiếp theo là thêm mức kháng trở nhẹ."
+    },
+    {
+        q: "11. Một bệnh nhân yếu cơ chi dưới gặp khó khăn khi đứng lên từ ghế. Kỹ thuật viên muốn bài tập vừa tăng sức mạnh vừa có tính chức năng. Lựa chọn phù hợp nhất là:",
+        options: ["A. Co cơ cẳng tay", "B. Đứng lên – ngồi xuống có kiểm soát", "C. Vận động thụ động cổ chân", "D. Kéo giãn vai"],
+        answer: 1,
+        exp: "Đứng lên – ngồi xuống (Sit-to-stand) là bài tập chuỗi động đóng mang tính chức năng cao, vừa rèn luyện sức mạnh chi dưới vừa hỗ trợ trực tiếp hoạt động sinh hoạt hằng ngày."
+    },
+    {
+        q: "12. Một bệnh nhân thực hiện squat nhưng đầu gối có xu hướng đổ vào trong. Kỹ thuật viên cần quan sát và điều chỉnh yếu tố nào?",
+        options: ["A. Chỉ vị trí bàn tay", "B. Kiểm soát chi dưới và trục khớp trong quá trình chịu tải", "C. Chỉ tốc độ thở", "D. Chỉ ROM cổ tay"],
+        answer: 1,
+        exp: "Đầu gối đổ vào trong (Knee valgus) khi squat là dấu hiệu mất kiểm soát trục chi dưới và khung chậu, cần quan sát và điều chỉnh để tránh chấn thương dây chằng/khớp."
+    },
+    {
+        q: "13. Một bệnh nhân có yếu cơ dạng háng và khung chậu mất ổn định khi đứng một chân. Cơ nào cần được chú ý trong chương trình tăng cường?",
+        options: ["A. Cơ khép dài", "B. Cơ mông nhỡ", "C. Cơ chày trước", "D. Cơ ngực lớn"],
+        answer: 1,
+        exp: "Cơ mông nhỡ (Gluteus medius) là cơ chính giữ ổn định khung chậu ở tư thế đứng một chân (tránh dấu hiệu Trendelenburg)."
+    },
+    {
+        q: "14. Một bệnh nhân khó kiểm soát khung chậu khi bước sang bên. Bài tập nào phù hợp để tăng sức mạnh và kiểm soát nhóm cơ dạng háng?",
+        options: ["A. Co cơ nhị đầu", "B. Bước sang bên có kiểm soát hoặc tập dạng háng với kháng trở phù hợp", "C. Chỉ vận động thụ động vai", "D. Chỉ kéo giãn cẳng tay"],
+        answer: 1,
+        exp: "Bước sang bên có kiểm soát giúp kích hoạt và tăng cường sức mạnh nhóm cơ dạng háng (đặc biệt là cơ mông nhỡ) trong mặt phẳng trán."
+    },
+    {
+        q: "15. Một bệnh nhân yếu cơ duỗi háng và gặp khó khăn khi đứng lên. Nhóm cơ nào cần được đánh giá kỹ?",
+        options: ["A. Cơ gấp cổ tay", "B. Cơ mông lớn và các cơ duỗi háng", "C. Cơ chày trước", "D. Cơ delta"],
+        answer: 1,
+        exp: "Cơ mông lớn và các cơ duỗi háng là nhóm cơ chính tạo lực duỗi háng cần thiết để đẩy cơ thể từ tư thế ngồi đứng dậy."
+    },
+    {
+        q: "16. Một bệnh nhân yếu cơ gấp mu cổ chân và thường bị vấp mũi chân khi bước. Bài tập nào phù hợp nhất?",
+        options: ["A. Tăng cường cơ dép", "B. Tăng cường cơ gấp mu cổ chân như cơ chày trước", "C. Chỉ tập duỗi háng", "D. Chỉ kéo giãn cơ nhị đầu"],
+        answer: 1,
+        exp: "Cơ chày trước là cơ gấp mu cổ chân chính; yếu cơ này dẫn đến hiện tượng bàn chân rũ (foot drop) gây vấp mũi chân khi đi."
+    },
+    {
+        q: "17. Một bệnh nhân có hạn chế duỗi gối do căng nhóm cơ phía sau đùi. Trước khi kéo giãn, kỹ thuật viên nên:",
+        options: ["A. Ép mạnh ngay", "B. Đánh giá ROM, nguyên nhân hạn chế và khả năng dung nạp", "C. Tập kháng trở tối đa", "D. Bỏ qua đau"],
+        answer: 1,
+        exp: "Trước khi can thiệp kéo giãn, luôn phải đánh giá ROM, xác định chính xác cấu trúc gây hạn chế và khả năng chịu đựng của bệnh nhân để đảm bảo an toàn."
+    },
+    {
+        q: "18. Một bệnh nhân kéo giãn hamstring và xuất hiện đau sắc, lan xa thay vì cảm giác căng cơ thông thường. Xử trí phù hợp nhất là:",
+        options: ["A. Tăng lực kéo", "B. Giữ lâu hơn", "C. Giảm hoặc dừng kéo và đánh giá lại", "D. Tăng tốc độ kéo"],
+        answer: 2,
+        exp: "Đau sắc và lan xa là dấu hiệu kích thích hoặc căng quá mức tổ chức thần kinh (như thần kinh tọa); cần dừng ngay để đánh giá lại, tránh tổn thương thần kinh."
+    },
+    {
+        q: "19. Một bệnh nhân có cơ dép căng và hạn chế gấp mu cổ chân. Khi muốn nhấn mạnh cơ dép hơn cơ sinh đôi, tư thế gối phù hợp là:",
+        options: ["A. Duỗi gối", "B. Gấp gối", "C. Xoay gối", "D. Không quan trọng"],
+        answer: 1,
+        exp: "Cơ sinh đôi (Gastrocnemius) đi qua 2 khớp (gối và cổ chân), trong khi cơ dép (Soleus) chỉ đi qua 1 khớp (cổ chân). Gập gối sẽ làm trùng cơ sinh đôi, giúp tập trung kéo giãn cơ dép."
+    },
+    {
+        q: "20. Một bệnh nhân có cơ sinh đôi căng và hạn chế gấp mu. Để kéo giãn cơ này hiệu quả hơn, kỹ thuật viên thường kết hợp:",
+        options: ["A. Gấp gối và gấp lòng", "B. Duỗi gối và gấp mu cổ chân", "C. Gấp gối và gấp mu", "D. Duỗi gối và gấp lòng"],
+        answer: 1,
+        exp: "Vì cơ sinh đôi đi qua cả khớp gối và cổ chân, muốn kéo giãn tối đa cơ này cần kết hợp duỗi gối và gấp mu cổ chân."
+    },
+    {
+        q: "21. Một bệnh nhân có cơ gấp háng co ngắn và tăng ưỡn thắt lưng khi đứng. Khi kéo giãn, kỹ thuật viên nên chú ý:",
+        options: ["A. Tăng ưỡn thắt lưng", "B. Kiểm soát tư thế chậu và cột sống để hạn chế bù trừ", "C. Gấp thêm thân", "D. Không cần ổn định chậu"],
+        answer: 1,
+        exp: "Cơ gấp háng bị co ngắn thường kéo xương chậu xoay trước làm tăng ưỡn thắt lưng; khi kéo giãn cần cố định chậu/cột sống để tránh động tác bù trừ này."
+    },
+    {
+        q: "22. Một bệnh nhân hạn chế gấp vai do cứng mô mềm. Kỹ thuật viên thực hiện kéo giãn từ từ và duy trì ở cuối tầm phù hợp. Mục tiêu chính là:",
+        options: ["A. Tăng sức mạnh tối đa", "B. Cải thiện khả năng kéo dài mô và tầm vận động", "C. Làm mất hoạt động cơ", "D. Giảm khả năng vận động"],
+        answer: 1,
+        exp: "Mục tiêu chính của kỹ thuật kéo giãn duy trì ở cuối tầm (Static stretching) là tái cấu trúc sợi collagen, cải thiện độ dẻo dai của mô mềm và tăng ROM."
+    },
+    {
+        q: "23. Một bệnh nhân sau bất động cổ tay có ROM giảm. Nếu không có chống chỉ định, bài tập vận động nhẹ nên được thực hiện nhằm:",
+        options: ["A. Tạo đau", "B. Duy trì và từng bước phục hồi tầm vận động", "C. Tăng tải tối đa", "D. Làm bất động thêm"],
+        answer: 1,
+        exp: "Vận động nhẹ nhàng sớm sau thời gian bất động giúp ngăn ngừa dính khớp, tăng cường tuần hoàn và từng bước khôi phục tầm vận động."
+    },
+    {
+        q: "24. Một bệnh nhân có hạn chế vận động khớp do đau. Khi thực hiện bài tập ROM, nguyên tắc quan trọng là:",
+        options: ["A. Luôn ép đến cuối tầm", "B. Điều chỉnh biên độ và cường độ theo đáp ứng của bệnh nhân", "C. Không cho bệnh nhân tham gia", "D. Chỉ tập khi đau tăng"],
+        answer: 1,
+        exp: "Khi khớp bị đau, bài tập ROM cần được điều chỉnh biên độ và cường độ dưới ngưỡng gây đau cấp tính để tránh làm phản ứng viêm/co thắt tăng lên."
+    },
+    {
+        q: "25. Một bệnh nhân sau đột quỵ có thể đứng nhưng luôn dồn trọng lượng sang chân lành. Bài tập ban đầu phù hợp nhất là:",
+        options: ["A. Đứng một chân bên liệt không hỗ trợ", "B. Chuyển trọng lượng có kiểm soát về phía bên liệt", "C. Chạy", "D. Nhảy"],
+        answer: 1,
+        exp: "Chuyển trọng lượng có kiểm soát sang bên liệt là bài tập nền tảng giúp bệnh nhân lấy lại cảm giác chịu tải, kích hoạt phản ứng thăng bằng bên chi bệnh."
+    },
+    {
+        q: "26. Một bệnh nhân có thể đứng vững trên mặt phẳng nhưng mất thăng bằng khi thay đổi hướng. Kỹ thuật viên nên tiến triển bằng:",
+        options: ["A. Chỉ tập nằm", "B. Luyện thay đổi hướng trong khi đi bộ với mức hỗ trợ phù hợp", "C. Chỉ kéo giãn", "D. Tăng tải tối đa"],
+        answer: 1,
+        exp: "Thay đổi hướng đi bộ yêu cầu phối hợp điều hợp và thăng bằng động cao hơn, là bước tiến triển phù hợp khi đứng thẳng đã ổn định."
+    },
+    {
+        q: "27. Một bệnh nhân có thể đứng hai chân nhưng khó đứng khi diện tích nâng đỡ hẹp hơn. Thay đổi này làm tăng yêu cầu:",
+        options: ["A. ROM cổ tay", "B. Kiểm soát tư thế và điều chỉnh trọng tâm", "C. Sức mạnh cơ nhị đầu", "D. Độ dài xương"],
+        answer: 1,
+        exp: "Thu hẹp diện tích nâng đỡ (Base of Support) làm thu nhỏ khoảng an toàn của trọng tâm, đòi hỏi hệ thống kiểm soát tư thế phải điều chỉnh nhạy bén hơn."
+    },
+    {
+        q: "28. Một bệnh nhân mất thăng bằng khi lấy đồ vật ở phía trước. Bài tập với tay ra ngoài vùng nâng đỡ có thể giúp cải thiện:",
+        options: ["A. Chỉ sức mạnh tay", "B. Khả năng kiểm soát trọng tâm trong thăng bằng động", "C. Chỉ ROM cổ chân", "D. Chỉ sức bền"],
+        answer: 1,
+        exp: "Với tay ra khỏi diện tích nâng đỡ buộc trọng tâm cơ thể dịch chuyển, là bài tập điển hình để rèn luyện thăng bằng động (Dynamic balance)."
+    },
+    {
+        q: "29. Một bệnh nhân đi bộ tốt trên mặt phẳng nhưng gặp khó khăn khi bước qua vật cản. Bài tập phù hợp là:",
+        options: ["A. Chỉ tập vận động thụ động", "B. Luyện bước qua vật cản với độ khó tăng dần", "C. Chỉ tập kéo giãn", "D. Ngừng luyện đi"],
+        answer: 1,
+        exp: "Luyện bước qua vật cản giúp cải thiện khả năng điều hòa bước đi, kiểm soát khoảng trống nâng chân và thích ứng với môi trường thực tế."
+    },
+    {
+        q: "30. Một bệnh nhân có thể đứng khi mắt mở nhưng mất thăng bằng rõ khi nhắm mắt. Điều này gợi ý vai trò quan trọng của:",
+        options: ["A. Khứu giác", "B. Thông tin thị giác trong kiểm soát tư thế", "C. Vị giác", "D. Nhiệt giác"],
+        answer: 1,
+        exp: "Mất thăng bằng rõ rệt khi nhắm mắt (dấu hiệu Romberg dương tính) chứng tỏ bệnh nhân đang phụ thuộc rất lớn vào thị giác để bù trừ cho sự thiếu hụt cảm giác sâu hoặc tiền đình."
+    },
+    {
+        q: "31. Một bệnh nhân khó thực hiện động tác chạm ngón tay vào mục tiêu chính xác dù sức cơ tương đối tốt. Kỹ thuật viên nên tập trung vào:",
+        options: ["A. Chỉ tăng tải", "B. Điều hợp và độ chính xác của vận động", "C. Chỉ kéo giãn", "D. Bất động"],
+        answer: 1,
+        exp: "Mất khả năng định vị chính xác mục tiêu (sai tầm/Dysmetria) dù lực cơ tốt là biểu hiện của rối loạn điều hợp vận động (thường do tổn thương tiểu não)."
+    },
+    {
+        q: "32. Một bệnh nhân thực hiện sấp - ngửa cẳng tay luân phiên nhưng mất nhịp và chậm. Bài tập này chủ yếu đánh giá:",
+        options: ["A. Sức mạnh tối đa", "B. Điều hợp vận động luân phiên nhanh", "C. ROM háng", "D. Sức bền cơ tim"],
+        answer: 1,
+        exp: "Nghiệm pháp sấp - ngửa cẳng tay luân phiên nhanh (Dysdiadochokinesia) được dùng chuyên biệt để đánh giá khả năng điều hợp các vận động thay đổi hướng nhanh."
+    },
+    {
+        q: "33. Một bệnh nhân sau đột quỵ gặp khó khăn khi quay người trong lúc đi. Can thiệp có tính chức năng nhất là:",
+        options: ["A. Chỉ ROM vai", "B. Luyện đi bộ và quay người theo nhiệm vụ thực tế", "C. Chỉ co cơ tay", "D. Chỉ kéo giãn"],
+        answer: 1,
+        exp: "Học vận động mang tính đặc hiệu; luyện tập trực tiếp kĩ năng đi và quay người trong bối cảnh thực tế mang lại hiệu quả chuyển giao chức năng cao nhất."
+    },
+    {
+        q: "34. Một bệnh nhân lớn tuổi có tiền sử té ngã và yếu chi dưới. Chương trình phù hợp nhất nên kết hợp:",
+        options: ["A. Chỉ kéo giãn", "B. Tăng sức mạnh chi dưới, thăng bằng và luyện nhiệm vụ chức năng", "C. Chỉ nhiệt trị liệu", "D. Chỉ vận động thụ động"],
+        answer: 1,
+        exp: "Chương trình phòng ngừa té ngã toàn diện cho người cao tuổi luôn phải kết hợp tập sức mạnh chi dưới, tập thăng bằng và thực hành các nhiệm vụ chức năng."
+    },
+    {
+        q: "35. Một bệnh nhân có sức mạnh tốt nhưng vẫn khó thực hiện hoạt động đứng lên từ ghế. Điều này cho thấy cần đánh giá thêm:",
+        options: ["A. Chỉ chiều dài cơ", "B. Chiến lược vận động và khả năng thực hiện nhiệm vụ chức năng", "C. Chỉ cảm giác đau", "D. Chỉ ROM cổ tay"],
+        answer: 1,
+        exp: "Nếu sức mạnh tốt nhưng vẫn không đứng dậy được, nguyên nhân có thể do chiến lược lập kế hoạch vận động sai (như không gập thân về phía trước để chuyển trọng tâm)."
+    },
+    {
+        q: "36. Một bệnh nhân có ROM đầy đủ nhưng không sử dụng được tầm vận động trong sinh hoạt. Can thiệp nên ưu tiên:",
+        options: ["A. Chỉ kéo giãn", "B. Luyện tập sử dụng ROM trong các nhiệm vụ chức năng", "C. Bất động", "D. Chỉ nhiệt"],
+        answer: 1,
+        exp: "Có ROM nhưng không dùng được trong sinh hoạt chứng tỏ thiếu sự tích hợp vận động; cần luyện tập đưa ROM đó vào các hoạt động chức năng thực tế."
+    },
+    {
+        q: "37. Một bệnh nhân yếu cơ nhưng có khả năng thực hiện động tác với tốc độ chậm. Để tăng sức bền cơ, có thể:",
+        options: ["A. Chỉ tăng tải tối đa", "B. Điều chỉnh số lần lặp lại và thời gian hoạt động phù hợp", "C. Ngừng tập", "D. Chỉ kéo giãn"],
+        answer: 1,
+        exp: "Để tăng sức bền cơ (Muscular endurance), bài tập cần tập trung vào việc tăng số lần lặp lại và duy trì thời gian co cơ với mức kháng trở vừa phải."
+    },
+    {
+        q: "38. Một bệnh nhân bắt đầu run và mất kỹ thuật khi thực hiện kháng trở. Kỹ thuật viên nên:",
+        options: ["A. Tăng tải", "B. Giảm tải hoặc độ khó để duy trì kỹ thuật và kiểm soát vận động", "C. Tập nhanh hơn", "D. Bỏ qua chất lượng động tác"],
+        answer: 1,
+        exp: "Run cơ và mất kỹ thuật là dấu hiệu của mỏi cơ hoặc quá tải; kỹ thuật viên phải giảm tải ngay để đảm bảo an toàn và đúng mô hình vận động."
+    },
+    {
+        q: "39. Một bệnh nhân có đau cơ nhẹ sau buổi tập nhưng không có dấu hiệu tổn thương cấp. Khi lập kế hoạch buổi tiếp theo, kỹ thuật viên nên:",
+        options: ["A. Luôn tăng tải", "B. Theo dõi đáp ứng và điều chỉnh liều lượng nếu cần", "C. Ngừng vận động hoàn toàn", "D. Tăng số lần gấp đôi"],
+        answer: 1,
+        exp: "Đau cơ khởi phát muộn (DOMS) nhẹ là phản ứng sinh lý bình thường sau tập; chỉ cần theo dõi và điều chỉnh liều lượng vừa phải ở buổi tiếp theo."
+    },
+    {
+        q: "40. Một bệnh nhân tập bài chức năng lặp lại nhiều lần nhưng chất lượng động tác giảm dần do mệt. Kỹ thuật viên nên:",
+        options: ["A. Tiếp tục đến kiệt sức", "B. Điều chỉnh nghỉ và liều lượng để duy trì chất lượng vận động", "C. Tăng kháng trở", "D. Không cho nghỉ"],
+        answer: 1,
+        exp: "Tiếp tục tập khi mỏi cơ làm xuất hiện các mô hình vận động bù trừ xấu; cần cho nghỉ và điều chỉnh liều lượng để giữ chất lượng động tác."
+    },
+    {
+        q: "41. Một bệnh nhân có yếu cơ tứ đầu và khó kiểm soát đầu gối khi đi xuống dốc. Loại co cơ nào cần được chú ý đặc biệt?",
+        options: ["A. Hướng tâm", "B. Ly tâm", "C. Thụ động", "D. Không co"],
+        answer: 1,
+        exp: "Khi đi xuống dốc hoặc xuống cầu thang, cơ tứ đầu đùi phải co ly tâm (Eccentric) để hãm tốc độ gập gối và kiểm soát trọng lượng cơ thể."
+    },
+    {
+        q: "42. Một bệnh nhân tập lên cầu thang và cần tạo lực để nâng cơ thể lên bậc. Cơ tứ đầu chủ yếu hoạt động theo kiểu:",
+        options: ["A. Ly tâm", "B. Hướng tâm", "C. Đằng trường hoàn toàn", "D. Thụ động"],
+        answer: 1,
+        exp: "Khi bước lên cầu thang, cơ tứ đầu co hướng tâm (Concentric) để tạo lực duỗi gối, nâng toàn bộ trọng lượng cơ thể lên cao."
+    },
+    {
+        q: "43. Một bệnh nhân đứng giữ tư thế bằng cơ cẳng chân khi không có chuyển động lớn tại khớp. Hoạt động này minh họa rõ cho:",
+        options: ["A. Co hướng tâm", "B. Co ly tâm", "C. Co đẳng trường", "D. Không hoạt động cơ"],
+        answer: 2,
+        exp: "Giữ tư thế đứng thẳng đòi hỏi các cơ cẳng chân co đẳng trường (Isometric) liên tục để duy trì trọng tâm mà không tạo ra chuyển động lớn tại khớp cổ chân."
+    },
+    {
+        q: "44. Một bệnh nhân sau đột quỵ có giảm khả năng chịu trọng lượng bên liệt. Khi tập đứng, việc sử dụng gương có thể hỗ trợ:",
+        options: ["A. Tăng nhiệt độ cơ", "B. Cung cấp phản hồi thị giác để bệnh nhân nhận biết phân bố trọng lượng và tư thế", "C. Tăng ROM thụ động", "D. Làm giảm sức mạnh"],
+        answer: 1,
+        exp: "Gương đóng vai trò phản hồi thị giác (Visual feedback) giúp bệnh nhân đột quỵ nhận biết tư thế lệch và tự điều chỉnh phân bố trọng lượng đều hai bên."
+    },
+    {
+        q: "45. Một bệnh nhân thực hiện bài tập với gương để quan sát tư thế và điều chỉnh chuyển động. Đây là ví dụ của:",
+        options: ["A. Không có phản hồi", "B. Phản hồi bên ngoài hỗ trợ học vận động", "C. Chỉ kéo giãn", "D. Điện trị liệu"],
+        answer: 1,
+        exp: "Quan sát bản thân qua gương là một dạng phản hồi phụ trợ bên ngoài (Extrinsic/Augmented feedback) giúp tăng cường quá trình học vận động."
+    },
+    {
+        q: "46. Một bệnh nhân học một nhiệm vụ vận động mới và được yêu cầu lặp lại nhiều lần với mục tiêu rõ ràng. Yếu tố nào quan trọng đối với học vận động?",
+        options: ["A. Bất động", "B. Lặp lại nhiệm vụ có mục tiêu và phản hồi phù hợp", "C. Chỉ sử dụng nhiệt", "D. Tránh thực hành"],
+        answer: 1,
+        exp: "Các nguyên tắc cơ bản của học vận động (Motor learning) bao gồm thực hành lặp lại các bài tập có mục tiêu rõ ràng kết hợp phản hồi thích hợp."
+    },
+    {
+        q: "47. Một bệnh nhân sau đột quỵ có thể thực hiện động tác nhưng thường dùng chiến lược bù trừ. Kỹ thuật viên nên:",
+        options: ["A. Luôn cấm mọi bù trừ", "B. Đánh giá xem chiến lược có an toàn, hiệu quả và phù hợp mục tiêu chức năng hay không", "C. Chỉ tập thụ động", "D. Ngừng nhiệm vụ"],
+        answer: 1,
+        exp: "Không phải mọi bù trừ đều xấu; KTV cần đánh giá xem chiến lược bù trừ đó có an toàn, tiết kiệm năng lượng và giúp bệnh nhân đạt mục tiêu độc lập hay không."
+    },
+    {
+        q: "48. Một bệnh nhân có hạn chế vận động do sẹo mô mềm. Khi kéo giãn, kỹ thuật viên cần đặc biệt chú ý:",
+        options: ["A. Kéo thật mạnh", "B. Đặc tính mô, thời điểm sau tổn thương và khả năng chịu lực", "C. Không cần đánh giá da", "D. Chỉ tập kháng trở"],
+        answer: 1,
+        exp: "Mô sẹo có tính đàn hồi kém và dễ tổn thương; khi kéo giãn cần nắm rõ giai đoạn lành thương và đặc tính chịu lực của mô để tránh làm rách lại."
+    },
+    {
+        q: "49. Một bệnh nhân có đau khớp và giảm khả năng chịu tải. Khi chọn bài tập, ưu tiên là:",
+        options: ["A. Tải tối đa", "B. Tải phù hợp với giai đoạn và khả năng dung nạp", "C. Không cần theo dõi triệu chứng", "D. Chỉ tập chạy"],
+        answer: 1,
+        exp: "Khi khớp bị đau hoặc viêm, bài tập phải được thiết kế với tải trọng phù hợp nhằm kích thích phục hồi mà không làm bùng phát phản ứng viêm."
+    },
+    {
+        q: "50. Một bệnh nhân có bệnh lý tim mạch ổn định nhưng dễ mệt khi tập. Khi xây dựng bài tập sức mạnh, kỹ thuật viên nên:",
+        options: ["A. Cho nín thở khi nâng tải", "B. Theo dõi đáp ứng và hướng dẫn thở phù hợp, tránh gắng sức quá mức", "C. Luôn dùng tải tối đa", "D. Bỏ qua triệu chứng"],
+        answer: 1,
+        exp: "Đối với bệnh nhân tim mạch, cần tránh nghiệm pháp Valsalva (nín thở khi gắng sức) vì gây tăng đột ngột huyết áp và áp lực lên tim."
+    },
+    {
+        q: "51. Một bệnh nhân có xu hướng nín thở khi nâng tạ. Kỹ thuật viên nên hướng dẫn:",
+        options: ["A. Nín thở lâu hơn", "B. Thở đều và tránh nín thở không cần thiết trong quá trình tạo lực", "C. Chỉ thở sau khi kết thúc", "D. Không cần quan tâm"],
+        answer: 1,
+        exp: "Hướng dẫn bệnh nhân thở ra khi tạo lực và hít vào khi thả lỏng để duy trì thông khí liên tục, tránh hiện tượng tăng huyết áp do nín thở."
+    },
+    {
+        q: "52. Một bệnh nhân có đau lưng cơ học và yếu cơ thân mình. Kỹ thuật viên muốn tăng kiểm soát thân mình trước khi tiến tới bài tập khó hơn. Phương án phù hợp là:",
+        options: ["A. Tải tối đa ngay", "B. Bài tập kiểm soát thân mình với độ khó tiến triển", "C. Chỉ nằm nghỉ", "D. Chỉ kéo giãn cổ"],
+        answer: 1,
+        exp: "Tăng cường khả năng kiểm soát và ổn định các cơ thân mình (Core stability) là bước nền tảng trước khi tiến triển sang các bài tập kháng trở nặng hơn cho cột sống."
+    },
+    {
+        q: "53. Một bệnh nhân có hạn chế xoay thân và khó thực hiện hoạt động với tay sang bên. Bài tập phù hợp là:",
+        options: ["A. Bất động thân mình", "B. Luyện xoay thân có kiểm soát trong tầm an toàn và gắn với nhiệm vụ", "C. Chỉ tập cổ tay", "D. Chỉ tập sức mạnh chân"],
+        answer: 1,
+        exp: "Luyện xoay thân có kiểm soát gắn liền với các nhiệm vụ với tay giúp cải thiện tầm vận động xoay và tính linh hoạt trong các hoạt động sinh hoạt."
+    },
+    {
+        q: "54. Một bệnh nhân sau phẫu thuật được phép vận động nhưng chưa được phép chịu tải hoàn toàn. Kỹ thuật viên nên:",
+        options: ["A. Cho chạy", "B. Tuân thủ giới hạn chịu tải và lựa chọn bài tập phù hợp", "C. Bỏ qua chỉ định", "D. Cho nhảy"],
+        answer: 1,
+        exp: "Tuân thủ mức độ chịu trọng lượng (Weight-bearing status) do bác sĩ phẫu thuật chỉ định là bắt buộc để bảo vệ mảnh ghép, cấu trúc xương hoặc khớp mới phẫu thuật."
+    },
+    {
+        q: "55. Một bệnh nhân có yếu cơ và giảm sức bền sau thời gian nằm viện. Chương trình nên tiến triển từ:",
+        options: ["A. Tải tối đa đến nghỉ", "B. Hoạt động phù hợp khả năng đến tăng dần thời lượng, số lần hoặc tải", "C. Chỉ kéo giãn", "D. Chỉ vận động thụ động"],
+        answer: 1,
+        exp: "Sau thời gian nằm viện kéo dài, chương trình tập luyện phải tuân thủ nguyên tắc tiệm tiến: bắt đầu nhẹ nhàng rồi tăng dần thời lượng, tần suất trước khi tăng tải trọng."
+    },
+    {
+        q: "56. Một bệnh nhân thực hiện bài tập với chất lượng tốt nhưng cần rất nhiều thời gian nghỉ. Khi mục tiêu là tăng sức bền, kỹ thuật viên có thể:",
+        options: ["A. Tăng tải tối đa", "B. Tăng dần thời gian hoạt động và điều chỉnh thời gian nghỉ theo khả năng", "C. Ngừng tập", "D. Chỉ kéo giãn"],
+        answer: 1,
+        exp: "Để cải thiện sức bền, cần tăng thời gian làm việc của cơ và giảm dần thời gian nghỉ giữa các hiệp tùy theo khả năng thích nghi của bệnh nhân."
+    },
+    {
+        q: "57. Một bệnh nhân sau đột quỵ có tăng trương lực cơ và hạn chế vận động. Khi kéo giãn, kỹ thuật viên nên ưu tiên:",
+        options: ["A. Kéo giật nhanh", "B. Chuyển động chậm, kiểm soát và tránh kích thích phản xạ quá mức", "C. Kháng trở tối đa", "D. Động tác bật"],
+        answer: 1,
+        exp: "Tăng trương lực cơ/co cứng có tính chất phụ thuộc vào vận tốc kéo; do đó kéo giãn phải thực hiện thật chậm và kiểm soát để không kích hoạt phản xạ co giãn (Stretch reflex)."
+    },
+    {
+        q: "58. Một bệnh nhân co cứng cổ chân khiến bàn chân có xu hướng gấp lòng. Kỹ thuật viên muốn cải thiện vị trí bàn chân trước khi luyện đi. Phương án hợp lý là:",
+        options: ["A. Chỉ tập cơ gấp lòng", "B. Kết hợp vận động, kéo giãn phù hợp và luyện kiểm soát bàn chân", "C. Bất động hoàn toàn", "D. Chạy"],
+        answer: 1,
+        exp: "Cổ chân bị gập lòng do co cứng sẽ cản trở thì tiếp gót khi đi; cần phối hợp kéo giãn cơ cẳng chân sau và luyện kiểm soát chủ động cơ gấp mu trước khi tập đi."
+    },
+    {
+        q: "59. Một bệnh nhân có yếu cơ chày trước và bàn chân rũ. Ngoài tăng sức mạnh, kỹ thuật viên nên quan tâm đến:",
+        options: ["A. Chỉ sức mạnh tay", "B. An toàn khi đi, kiểm soát bước và nguy cơ vấp ngã", "C. Chỉ ROM vai", "D. Chỉ nhiệt"],
+        answer: 1,
+        exp: "Bàn chân rũ làm tăng nguy cơ vấp ngã rất cao; bên cạnh luyện sức mạnh cơ, KTV phải tập trung vào các biện pháp đảm bảo an toàn khi di chuyển (như dùng nẹp AFO nếu cần)."
+    },
+    {
+        q: "60. Một bệnh nhân có đau sau vận động và sưng nhẹ. Lạnh trị liệu có thể được cân nhắc vì:",
+        options: ["A. Luôn tăng chuyển hóa", "B. Giúp giảm nhiệt độ mô và hỗ trợ kiểm soát đau", "C. Luôn tăng lưu lượng máu", "D. Luôn tăng sức mạnh"],
+        answer: 1,
+        exp: "Lạnh trị liệu gây co mạch, giảm chuyển hóa cục bộ, giúp giảm đau và hạn chế tình trạng sưng viêm cấp sau khi vận động."
+    },
+    {
+        q: "61. Một bệnh nhân có cảm giác giảm rõ tại vùng da cần chườm lạnh. Kỹ thuật viên cần thận trọng vì:",
+        options: ["A. Lạnh không có tác dụng", "B. Bệnh nhân khó nhận biết mức lạnh quá mức và nguy cơ tổn thương mô", "C. Giảm cảm giác là chỉ định tuyệt đối", "D. Có thể kéo dài thời gian tùy ý"],
+        answer: 1,
+        exp: "Bệnh nhân bị giảm cảm giác nhiệt/đau sẽ không nhận biết được độ lạnh quá mức, dễ dẫn đến tổn thương mô hoặc bỏng lạnh (Frostbite)."
+    },
+    {
+        q: "62. Một bệnh nhân có cứng khớp và chuẩn bị kéo giãn. Nhiệt nông có thể được dùng trước bài tập nhằm:",
+        options: ["A. Giảm nhiệt mô", "B. Tăng nhiệt độ mô và hỗ trợ chuẩn bị cho vận động", "C. Làm bất động", "D. Tăng co cứng"],
+        answer: 1,
+        exp: "Nhiệt nông làm tăng nhiệt độ mô, tăng độ dẻo dai của collagen và giảm độ nhớt của dịch khớp, từ đó hỗ trợ bài tập kéo giãn đạt hiệu quả cao hơn."
+    },
+    {
+        q: "63. Một bệnh nhân có giảm cảm giác và được cân nhắc nhiệt trị liệu. Điều quan trọng nhất trước khi điều trị là:",
+        options: ["A. Tăng nhiệt độ", "B. Đánh giá cảm giác và nguy cơ bỏng", "C. Không kiểm tra da", "D. Điều trị lâu hơn"],
+        answer: 1,
+        exp: "Giảm hoặc mất cảm giác là nguy cơ hàng đầu gây bỏng nhiệt; luôn phải kiểm tra cảm giác da cẩn thận trước khi chỉ định bất kỳ phương thức nhiệt nào."
+    },
+    {
+        q: "64. Một bệnh nhân sử dụng TENS để hỗ trợ kiểm soát đau trong khi thực hiện bài tập. TENS chủ yếu nhằm:",
+        options: ["A. Tăng ROM trực tiếp", "B. Điều biến cảm giác đau", "C. Tăng chiều dài xương", "D. Thay thế tập luyện"],
+        answer: 1,
+        exp: "TENS (Kích thích thần kinh qua da) sử dụng dòng điện để điều biến cảm giác đau theo cơ chế 'Cổng kiểm soát đau' hoặc giải phóng Endorphin nội sinh."
+    },
+    {
+        q: "65. Một bệnh nhân có vùng da tổn thương ngay tại vị trí đặt điện cực. Kỹ thuật viên nên:",
+        options: ["A. Đặt điện cực lên vết thương", "B. Tránh đặt trực tiếp lên vùng da tổn thương và đánh giá vị trí khác nếu phù hợp", "C. Tăng cường độ", "D. Không cần kiểm tra"],
+        answer: 1,
+        exp: "Tổn thương da làm mất hàng rào trở kháng của da, đặt điện cực trực tiếp lên đó sẽ gây tập trung dòng điện cao, dẫn đến đau rát và bỏng điện."
+    },
+    {
+        q: "66. Một bệnh nhân yếu cơ không tạo được đủ lực trong một nhiệm vụ. Kích thích điện thần kinh - cơ có thể được cân nhắc để:",
+        options: ["A. Làm mất hoạt động cơ", "B. Hỗ trợ tạo co cơ và phối hợp với tập luyện chủ động", "C. Thay thế hoàn toàn bài tập", "D. Giảm ROM"],
+        answer: 1,
+        exp: "NMES (Kích thích điện thần kinh - cơ) tạo ra sự co cơ nhân tạo, hỗ trợ tái phục hồi tín hiệu thần kinh-cơ khi kết hợp đồng thời với sự nỗ lực co cơ chủ động của bệnh nhân."
+    },
+    {
+        q: "67. Một bệnh nhân có cứng mô mềm và được cân nhắc siêu âm trị liệu trước kéo giãn. Mục tiêu của hiệu ứng nhiệt là:",
+        options: ["A. Làm lạnh mô", "B. Tăng nhiệt độ mô để hỗ trợ tính mềm dẻo trước vận động", "C. Làm mất tuần hoàn", "D. Tăng đau"],
+        answer: 1,
+        exp: "Siêu âm trị liệu liên tục tạo ra hiệu ứng nhiệt sâu ở các mô giàu collagen (nhân gân, bao khớp), giúp làm tăng tính mềm dẻo của mô trước khi kéo giãn."
+    },
+    {
+        q: "68. Một bệnh nhân có giảm cảm giác tại vùng dự kiến sử dụng phương thức tạo nhiệt sâu. Kỹ thuật viên nên:",
+        options: ["A. Tăng cường độ", "B. Đánh giá nguy cơ và cân nhắc lựa chọn phương thức an toàn hơn", "C. Không cần hỏi bệnh nhân", "D. Kéo dài thời gian"],
+        answer: 1,
+        exp: "Mất cảm giác là chống chỉ định hoặc chống chỉ định tương đối nghiêm ngặt với các phương thức nhiệt sâu do nguy cơ gây bỏng mô sâu bên trong; cần chọn phương án an toàn hơn."
+    },
+    {
+        q: "69. Một bệnh nhân yếu chi dưới tập đi trong hồ nước. Lực nổi giúp:",
+        options: ["A. Tăng hoàn toàn tải trọng", "B. Giảm một phần tải trọng và hỗ trợ vận động", "C. Làm mất hoàn toàn trọng lực", "D. Làm cơ không hoạt động"],
+        answer: 1,
+        exp: "Lực nổi (Buoyancy) của nước triệt tiêu một phần tác động của trọng lực, giúp giảm tải trọng lên các khớp chi dưới và hỗ trợ chuyển động dễ dàng hơn."
+    },
+    {
+        q: "70. Một bệnh nhân tập vận động dưới nước và cảm thấy khó di chuyển nhanh hơn khi đẩy tay hoặc chân trong nước. Điều này liên quan chủ yếu đến:",
+        options: ["A. Lực nổi", "B. Sức cản của nước", "C. Khí áp", "D. Trọng lượng xương"],
+        answer: 1,
+        exp: "Sức cản của nước (Water resistance/Drag force) tỷ lệ thuận với tốc độ di chuyển; di chuyển càng nhanh thì lực cản của nước tạo ra càng lớn."
+    },
+    {
+        q: "71. Một bệnh nhân có nguy cơ té ngã được tập trong hồ nước. Dù nước hỗ trợ vận động, kỹ thuật viên vẫn cần giám sát vì:",
+        options: ["A. Nước loại bỏ mọi nguy cơ", "B. Mất thăng bằng và các nguy cơ an toàn vẫn có thể xảy ra", "C. Không cần đánh giá", "D. Bệnh nhân luôn tự tập được"],
+        answer: 1,
+        exp: "Mặc dù nước hỗ trợ nâng đỡ cơ thể, nguy cơ trượt ngã, mất thăng bằng hoặc sặc nước vẫn tồn tại, đòi hỏi KTV phải luôn giám sát chặt chẽ."
+    },
+    {
+        q: "72. Một bệnh nhân có phù chi dưới nhẹ được khuyến khích thực hiện vận động chủ động nhịp nhàng. Cơ chế quan trọng là:",
+        options: ["A. Bất động", "B. Co cơ hỗ trợ bơm cơ – tĩnh mạch", "C. Giảm tuần hoàn", "D. Tăng áp lực động mạch tối đa"],
+        answer: 1,
+        exp: "Co cơ chủ động nhịp nhàng ép vào các tĩnh mạch và mạch bạch huyết, hoạt động như một 'bơm cơ - tĩnh mạch' giúp đẩy dịch phù nề trở về tuần hoàn trung tâm."
+    },
+    {
+        q: "73. Một bệnh nhân sau phẫu thuật nằm lâu có nguy cơ giảm sức mạnh. Khi được phép vận động, can thiệp phù hợp là:",
+        options: ["A. Bất động kéo dài", "B. Vận động sớm phù hợp và tiến triển dần", "C. Tải tối đa ngay", "D. Chỉ nhiệt"],
+        answer: 1,
+        exp: "Nằm lâu gây teo cơ và giảm chức năng nhanh chóng; việc cho bệnh nhân vận động sớm đúng mức giúp ngăn ngừa các biến chứng của bất động."
+    },
+    {
+        q: "74. Một bệnh nhân có đau vai và hạn chế vận động. Kỹ thuật viên sử dụng nhiệt nông trước rồi cho tập chủ động có trợ giúp. Lý do của trình tự này là:",
+        options: ["A. Nhiệt thay thế hoàn toàn bài tập", "B. Có thể chuẩn bị mô và sau đó giúp bệnh nhân sử dụng tầm vận động", "C. Bài tập làm mất tác dụng nhiệt", "D. Không liên quan"],
+        answer: 1,
+        exp: "Dùng nhiệt nông trước giúp làm mềm mô, giảm đau, chuẩn bị điều kiện tối ưu để bệnh nhân thực hiện bài tập vận động đạt tầm tối đa."
+    },
+    {
+        q: "75. Một bệnh nhân sau đột quỵ có yếu cơ, giảm thăng bằng và hạn chế đi bộ. Can thiệp toàn diện nhất là:",
+        options: ["A. Chỉ điện trị liệu", "B. Chỉ kéo giãn", "C. Kết hợp sức mạnh, ROM, thăng bằng và luyện nhiệm vụ chức năng", "D. Chỉ nghỉ"],
+        answer: 2,
+        exp: "Phục hồi chức năng sau đột quỵ hiệu quả nhất khi áp dụng chương trình can thiệp đa chiều, kết hợp tập sức mạnh, duy trì ROM, rèn thăng bằng và luyện tập các kĩ năng chức năng."
+    },
+    {
+        q: "76. Một bệnh nhân có ROM tốt nhưng khó thực hiện các động tác trong sinh hoạt. Điều này nhấn mạnh tầm quan trọng của:",
+        options: ["A. Chỉ ROM", "B. Luyện tập chức năng và chuyển giao kỹ năng vào hoạt động thực tế", "C. Chỉ kéo giãn", "D. Chỉ nhiệt"],
+        answer: 1,
+        exp: "ROM khớp đầy đủ chỉ là điều kiện cần; điều kiện đủ là bệnh nhân phải học cách kiểm soát và chuyển giao tầm vận động đó vào các sinh hoạt thực tế."
+    },
+    {
+        q: "77. Một bệnh nhân có sức mạnh tốt nhưng mất thăng bằng khi xoay người. Chương trình nên ưu tiên:",
+        options: ["A. Chỉ tăng sức mạnh", "B. Luyện thăng bằng động và chuyển hướng", "C. Chỉ kéo giãn", "D. Bất động"],
+        answer: 1,
+        exp: "Mất thăng bằng khi xoay người xuất phát từ sự thiếu hụt trong kiểm soát thăng bằng động và điều hòa chuyển hướng, do đó cần ưu tiên luyện tập đúng thành phần này."
+    },
+    {
+        q: "78. Một bệnh nhân có hạn chế ROM và yếu cơ sau bất động. Nếu chỉ tập sức mạnh mà bỏ qua ROM, vấn đề có thể là:",
+        options: ["A. Không có ảnh hưởng", "B. Sức mạnh được cải thiện nhưng hạn chế vận động có thể tiếp tục cản trở chức năng", "C. Luôn làm tăng ROM", "D. Làm mất hoàn toàn đau"],
+        answer: 1,
+        exp: "Sức mạnh gia tăng trong một tầm vận động bị hạn chế sẽ không thể phát huy hết hiệu quả chức năng nếu khớp không thể mở rộng hết tầm hoạt động tự nhiên."
+    },
+    {
+        q: "79. Một bệnh nhân chỉ tập kéo giãn nhưng không sử dụng tầm vận động trong hoạt động. Hạn chế của cách tiếp cận này là:",
+        options: ["A. Luôn tăng chức năng", "B. Không đảm bảo bệnh nhân chuyển tầm vận động đạt được thành khả năng chức năng", "C. Tăng sức mạnh tối đa", "D. Tăng điều hợp tự động"],
+        answer: 1,
+        exp: "Kéo giãn thụ động thuần túy chỉ làm tăng độ dài mô mềm tạm thời; nếu không tập chủ động để sử dụng tầm mới đạt được, bệnh nhân sẽ nhanh chóng bị cứng lại và không cải thiện chức năng."
+    },
+    {
+        q: "80. Một bệnh nhân được yêu cầu thực hiện nhiệm vụ với nhiều lần lặp lại và mục tiêu cụ thể. Đây là nguyên tắc quan trọng của:",
+        options: ["A. Bất động", "B. Luyện tập có tính nhiệm vụ và học vận động", "C. Chỉ nhiệt trị liệu", "D. Chỉ kéo giãn"],
+        answer: 1,
+        exp: "Luyện tập lặp đi lặp lại một nhiệm vụ cụ thể có mục tiêu (Task-oriented training) là nguyên tắc nền tảng nhất để kích hoạt tính dẻo não và thúc đẩy học vận động (Motor learning)."
+    }
+];
+
+let currentIndex = 0;
+let userAnswers = new Array(quizData.length).fill(null);
+
+function initQuiz() {
+    renderSidebar();
+    loadQuestion(0);
+}
+
+function renderSidebar() {
+    const grid = document.getElementById('question-grid');
+    grid.innerHTML = '';
+    quizData.forEach((_, idx) => {
+        const numBtn = document.createElement('div');
+        numBtn.className = `grid-num ${idx === currentIndex ? 'active' : ''}`;
+        numBtn.innerText = idx + 1;
+        numBtn.id = `grid-num-${idx}`;
+        numBtn.onclick = () => loadQuestion(idx);
+        grid.appendChild(numBtn);
+    });
+}
+
+function updateStats() {
+    let correct = 0;
+    let wrong = 0;
+    let answered = 0;
+
+    userAnswers.forEach((ans, idx) => {
+        if (ans !== null) {
+            answered++;
+            if (ans === quizData[idx].answer) {
+                correct++;
+            } else {
+                wrong++;
+            }
+        }
+    });
+
+    document.getElementById('correct-count').innerText = correct;
+    document.getElementById('wrong-count').innerText = wrong;
+    document.getElementById('answered-count').innerText = answered;
+}
+
+function loadQuestion(index) {
+    currentIndex = index;
+    document.getElementById('current-q').innerText = index + 1;
+
+    // Update active state in grid
+    document.querySelectorAll('.grid-num').forEach((el, idx) => {
+        el.classList.toggle('active', idx === index);
+    });
+
+    const data = quizData[index];
+    document.getElementById('question-text').innerText = data.q;
+
+    const optionsContainer = document.getElementById('options-container');
+    optionsContainer.innerHTML = '';
+
+    const expBox = document.getElementById('explanation-box');
+    const expText = document.getElementById('explanation-text');
+
+    const userAnswer = userAnswers[index];
+
+    data.options.forEach((opt, optIdx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerText = opt;
+
+        if (userAnswer !== null) {
+            btn.disabled = true;
+            if (optIdx === data.answer) {
+                btn.classList.add('correct');
+            }
+            if (userAnswer === optIdx && userAnswer !== data.answer) {
+                btn.classList.add('wrong');
+            }
+        } else {
+            btn.onclick = () => selectAnswer(optIdx);
+        }
+
+        optionsContainer.appendChild(btn);
+    });
+
+    if (userAnswer !== null) {
+        expText.innerText = data.exp;
+        expBox.classList.add('show');
+    } else {
+        expBox.classList.remove('show');
+    }
+
+    document.getElementById('prev-btn').disabled = index === 0;
+    document.getElementById('next-btn').disabled = index === quizData.length - 1;
+}
+
+function selectAnswer(optIndex) {
+    if (userAnswers[currentIndex] !== null) return;
+
+    userAnswers[currentIndex] = optIndex;
+    const data = quizData[currentIndex];
+
+    // Update sidebar grid item
+    const gridNum = document.getElementById(`grid-num-${currentIndex}`);
+    if (optIndex === data.answer) {
+        gridNum.classList.add('correct');
+    } else {
+        gridNum.classList.add('wrong');
+    }
+
+    updateStats();
+    loadQuestion(currentIndex);
+}
+
+function prevQuestion() {
+    if (currentIndex > 0) loadQuestion(currentIndex - 1);
+}
+
+function nextQuestion() {
+    if (currentIndex < quizData.length - 1) loadQuestion(currentIndex + 1);
+}
+
+window.onload = initQuiz;
+</script>
+</body>
+</html>
